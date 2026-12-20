@@ -1,0 +1,10 @@
+// The renderer needs a GL context to start, which a test has none of: what runs here is the
+// build, the backend's source compiled against ImGui's and linked, and what a context says
+// before a renderer runs on it. imgui-sdl2's example draws with it on a display.
+
+#[test]
+fn a_context_has_no_renderer_until_one_starts_on_it() {
+    let ctx = imgui::Context::create()
+    assert(!ctx.has_renderer_backend())
+    assert(!ctx.backend_flags().has(.RENDERER_HAS_TEXTURES))
+}

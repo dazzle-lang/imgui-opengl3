@@ -1,0 +1,32 @@
+[module]
+name    = "imgui_opengl3"
+version = "0.1.0"
+sources = ["src/**/*.dz"]
+
+# Dear ImGui's OpenGL 3 renderer backend, `backends/imgui_impl_opengl3.cpp`, over the imgui
+# binding (D-0173): it draws a frame's `imgui::DrawData` with OpenGL 3, and makes, updates
+# and destroys the textures ImGui asks for. Programs depend on it beside a platform backend,
+# `imgui_sdl2` say, and make an `imgui_opengl3::Renderer` once a GL context is current. The
+# backend is the private dependency `native`, built against the ImGui the imgui binding
+# builds (`uses`); ImGui's own declarations, which its header includes, are the imgui
+# binding's.
+[dependencies]
+std    = { open = true }
+imgui  = { git = "https://github.com/dazzle-lang/imgui", version = "0.1.0", pub = true }
+native = { cpp = "imgui_opengl3" }
+
+[build]
+output = "static-lib"
+
+# The backend loads the OpenGL functions it needs itself, from the system's OpenGL library,
+# with the loader it carries, `imgui_impl_opengl3_loader.h`: a program needs no loader for it.
+[cpp.libs.imgui_opengl3]
+git          = "https://github.com/ocornut/imgui"
+version      = "1.93.1"
+sources      = ["backends/imgui_impl_opengl3.cpp"]
+include_dirs = ["backends"]
+import       = ["imgui_impl_opengl3.h"]
+uses         = ["imgui"]
+# Vouches for the backend: it reads the draw data it is handed during the call, and keeps
+# the GLSL version string it is started with in its own copy.
+keeps        = []

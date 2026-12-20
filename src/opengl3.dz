@@ -1,0 +1,93 @@
+// Dear ImGui's OpenGL 3 renderer: what ImGui renders, drawn with the GL context current on
+// the main thread.
+
+/// ImGui's OpenGL 3 renderer on the context, from `Renderer::create` until it is dropped,
+/// which it must be before the context: made after it, it is. It needs the GL context it
+/// was made with current whenever it is used.
+pub struct Renderer {
+    m_live: bool
+
+    /// Starts the renderer on `ctx`, with the GL context current on this thread, which must
+    /// be OpenGL 3.0 or later, or 3.2 core: `glsl_version` is the GLSL its shaders are
+    /// written in, `"#version 150"` say, or the backend's own choice where it is `none`,
+    /// `#version 130`. It says it makes ImGui's textures itself,
+    /// `BackendFlags::RENDERER_HAS_TEXTURES`. An error where OpenGL cannot be loaded or is
+    /// too old.
+    ///
+    /// The library's `ImGui_ImplOpenGL3_Init`: `bool ImGui_ImplOpenGL3_Init(const char *glsl_version)`.
+    #[main_thread]
+    pub fn create(ctx: &mut imgui::Context, glsl_version: (&cstr)? = none) !-> Renderer {
+        if ctx.in_frame() {
+            panic!("a renderer is started between frames, not in one")
+        }
+        if ctx.has_renderer_backend() {
+            panic!("the context has a renderer backend already")
+        }
+        let mut v: ^cstr = null
+        if let s = glsl_version {
+            v = s
+        }
+        if !native::ImGui_ImplOpenGL3_Init(v) {
+            return error("ImGui's OpenGL 3 renderer could not start: no OpenGL 3, or none current")
+        }
+        return Renderer{ m_live: true }
+    }
+
+    /// Readies the frame's GL objects, before `ctx.new_frame()`.
+    ///
+    /// The library's `ImGui_ImplOpenGL3_NewFrame`: `void ImGui_ImplOpenGL3_NewFrame(void)`.
+    #[main_thread]
+    pub fn new_frame(&mut self) {
+        native::ImGui_ImplOpenGL3_NewFrame()
+    }
+
+    /// Draws `data` into the framebuffer bound, over what is there, and makes, updates and
+    /// destroys the textures it asks for. The viewport and the scissor are the backend's to
+    /// set; what else of OpenGL's state it changes it puts back.
+    ///
+    /// The library's `ImGui_ImplOpenGL3_RenderDrawData`: `void ImGui_ImplOpenGL3_RenderDrawData(ImDrawData *draw_data)`.
+    #[main_thread]
+    pub fn render(&mut self, data: &imgui::DrawData) {
+        native::ImGui_ImplOpenGL3_RenderDrawData(data.native())
+    }
+
+    /// Makes the backend's shaders and buffers again, after `destroy_device_objects`, as a
+    /// program does when its GL context was lost and made again. `new_frame` makes them where
+    /// they are not made.
+    ///
+    /// The library's `ImGui_ImplOpenGL3_CreateDeviceObjects`: `bool ImGui_ImplOpenGL3_CreateDeviceObjects(void)`.
+    #[main_thread]
+    pub fn create_device_objects(&mut self) !-> void {
+        if !native::ImGui_ImplOpenGL3_CreateDeviceObjects() {
+            return error("ImGui's OpenGL 3 renderer could not make its shaders")
+        }
+    }
+
+    /// Deletes the backend's shaders, buffers and textures, with the GL context still
+    /// current: before a program deletes it to make another.
+    ///
+    /// The library's `ImGui_ImplOpenGL3_DestroyDeviceObjects`: `void ImGui_ImplOpenGL3_DestroyDeviceObjects(void)`.
+    #[main_thread]
+    pub fn destroy_device_objects(&mut self) {
+        native::ImGui_ImplOpenGL3_DestroyDeviceObjects()
+    }
+}
+
+impl Drop for Renderer {
+    /// Deletes what the backend made, with the GL context still current, and stops it.
+    ///
+    /// The library's `ImGui_ImplOpenGL3_Shutdown`: `void ImGui_ImplOpenGL3_Shutdown(void)`.
+    #[main_thread]
+    fn drop(&mut self) {
+        if m_live {
+            native::ImGui_ImplOpenGL3_Shutdown()
+        }
+    }
+}
+
+// Not bound: `ImGui_ImplOpenGL3_UpdateTexture`: `render` updates each texture the frame asks
+// for itself.
+// Not bound: `ImGui_ImplOpenGL3_SetClipOrigin`: for a program that sets OpenGL's clip
+// origin itself, which the backend reads from OpenGL where it can.
+// Not bound: `ImGui_ImplOpenGL3_GetRenderState`, `ImGui_ImplOpenGL3_RenderState`: for draw
+// callbacks, which the imgui binding does not bind.
