@@ -14,7 +14,7 @@ imgui_opengl3 = { git = "https://github.com/dazzle-lang/imgui-opengl3", version 
 std           = { open = true }
 ```
 
-It needs `dz` built from Dazzle's `master` of 2026-12-20 or later.
+It needs Dazzle 0.5.1 or later, or its `master` since 2026-12-20.
 
 ```dz
 let mut ctx = imgui::Context::create()
