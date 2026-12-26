@@ -12,7 +12,7 @@ sources = ["src/**/*.dz"]
 # binding's.
 [dependencies]
 std    = { open = true }
-imgui  = { git = "https://github.com/dazzle-lang/imgui", version = "0.1.0", pub = true }
+imgui  = { git = "https://github.com/dazzle-lang/imgui", version = "0.2.0", pub = true }
 native = { cpp = "imgui_opengl3" }
 
 [build]
