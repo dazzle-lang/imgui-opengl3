@@ -9,8 +9,8 @@ it: [`imgui-sdl2`](https://github.com/dazzle-lang/imgui-sdl2), or a program's ow
 
 ```toml
 [dependencies]
-imgui         = { git = "https://github.com/dazzle-lang/imgui", version = "0.1.0" }
-imgui_opengl3 = { git = "https://github.com/dazzle-lang/imgui-opengl3", version = "0.1.0" }
+imgui         = { git = "https://github.com/dazzle-lang/imgui", version = "0.2.1" }
+imgui_opengl3 = { git = "https://github.com/dazzle-lang/imgui-opengl3", version = "0.2.0" }
 std           = { open = true }
 ```
 

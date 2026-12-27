@@ -3,6 +3,6 @@
 # version again.
 
 git = [
-    { url = "https://github.com/dazzle-lang/imgui", version = "0.2.0", commit = "b4338183e31059ee9bd34bb2f31c5489ae2bd38f" },
+    { url = "https://github.com/dazzle-lang/imgui", version = "0.2.1", commit = "9cfc483c0900806bde987916b2a63a0ecb7c98cf" },
     { url = "https://github.com/ocornut/imgui", version = "1.93.1", commit = "1ddd7ee13d12cf2663ca175141e38398fab39711" },
 ]
