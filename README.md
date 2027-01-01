@@ -9,25 +9,31 @@ it: [`imgui-sdl2`](https://github.com/dazzle-lang/imgui-sdl2), or a program's ow
 
 ```toml
 [dependencies]
-imgui         = { git = "https://github.com/dazzle-lang/imgui", version = "0.2.1" }
-imgui_opengl3 = { git = "https://github.com/dazzle-lang/imgui-opengl3", version = "0.2.0" }
+imgui         = { git = "https://github.com/dazzle-lang/imgui", version = "0.3.0" }
+imgui_opengl3 = { git = "https://github.com/dazzle-lang/imgui-opengl3", version = "0.3.0" }
 std           = { open = true }
 ```
 
-It needs Dazzle 0.6 or later.
+It needs Dazzle 0.7, which until its release is a `dz` built from Dazzle's `master`. On
+Dazzle 0.6, use `version = "0.2.0"`.
 
 ```dz
-let mut ctx = imgui::Context::create()
-// Once a GL context of OpenGL 3.2 core or later is current on this thread:
-let mut renderer = imgui_opengl3::Renderer::create(&mut ctx, "#version 150") or { e -> panic!("{}", e.message) }
-while running {
-    renderer.new_frame()
-    platform.new_frame()
-    ctx.new_frame()
+on start() !-> App {
+    // …the window, whose GL context of OpenGL 3.2 core or later is current on this thread…
+    let mut ctx = imgui::Context::create()
+    let renderer = imgui_opengl3::Renderer::create(&mut ctx, "#version 150") or return
+    return App{ window: window, ctx: ctx, renderer: renderer }
+}
+
+on tick(app: &mut App) -> Flow {
+    app.renderer.new_frame()
+    // …the platform's frame: the window's size, the time and the input…
+    app.ctx.new_frame()
     // …windows and widgets…
-    let data = ctx.render()
-    renderer.render(&data)
+    let data = app.ctx.render()
+    app.renderer.render(&data)
     // …and the window's swap.
+    return .Continue
 }
 ```
 
